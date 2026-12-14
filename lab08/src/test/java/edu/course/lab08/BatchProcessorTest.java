@@ -1,8 +1,5 @@
 package edu.course.lab08;
 
-import org.junit.jupiter.api.Test;
-
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
@@ -13,9 +10,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.Test;
 
 class BatchProcessorTest {
     private final BatchProcessor<Integer, Integer> processor = new BatchProcessor<>();
@@ -179,19 +176,26 @@ class BatchProcessorTest {
             executor.shutdownNow();
         }
     }
+@Test
+        void rejectsNullArguments() throws Exception {
+            assertEquals("inputs",
+                    assertThrows(NullPointerException.class,
+                            () -> processor.processSequentially(null, x -> x))
+                            .getMessage());
 
-    @Test
-    void rejectsNullArguments() throws Exception {
-        assertThrows(NullPointerException.class,
-                () -> processor.processSequentially(null, x -> x));
-        assertThrows(NullPointerException.class,
-                () -> processor.processSequentially(List.of(1), null));
-        ExecutorService executor = Executors.newSingleThreadExecutor();
-        try {
-            assertThrows(NullPointerException.class,
-                    () -> processor.processConcurrently(List.of(1), x -> x, null));
-        } finally {
-            executor.shutdownNow();
+            assertEquals("function",
+                    assertThrows(NullPointerException.class,
+                            () -> processor.processSequentially(List.of(1), null))
+                            .getMessage());
+
+            ExecutorService executor = Executors.newSingleThreadExecutor();
+            try {
+                assertEquals("executor",
+                        assertThrows(NullPointerException.class,
+                                () -> processor.processConcurrently(List.of(1), x -> x, null))
+                                .getMessage());
+            } finally {
+                executor.shutdownNow();
+            }
         }
     }
-}
